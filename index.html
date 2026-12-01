@@ -55,6 +55,22 @@
   .hbtns .hero-phone-note a{color:var(--orange); font-weight:700; text-decoration:none; white-space:nowrap;}
   .fq-done,.q-done{margin-top:14px; background:#E9F9F0; border:1px solid #1B7A43; color:#14532D; border-radius:10px; padding:12px 14px; font-size:.92rem;}
   .fq-done a,.q-done a{color:#14532D; font-weight:700; white-space:nowrap;}
+  .hqline{font-weight:700; color:var(--navy); letter-spacing:.02em; margin:-6px 0 20px; font-size:1rem;}
+  .hqline span{color:var(--orange);}
+  .hero .call-link{align-self:center; color:var(--slate2); font-size:.98rem; margin:0;}
+  .hero .call-link a{color:var(--orange); font-weight:700; text-decoration:none; white-space:nowrap;}
+  /* brands strip */
+  .brands{background:#fff; border-bottom:1px solid var(--lborder); padding:20px 0 22px;}
+  .brands .lab{text-align:center; font-size:.72rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--slate3); margin-bottom:10px;}
+  .brands .names{display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:center; align-items:center; font-family:'Montserrat',sans-serif; font-weight:800; font-size:1.02rem; color:var(--navy);}
+  .brands .names i{color:var(--orange); font-style:normal;}
+  /* staples + units + packet */
+  .sgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:16px;}
+  .pcard .unit{font-size:.82rem; font-weight:700; color:#33475B;}
+  .packet{margin-top:22px; background:#fff; border:2px solid var(--orange); border-radius:12px; padding:20px 22px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;}
+  .packet .pt{flex:1 1 320px;}
+  .packet .pt b{display:block; font-size:1.05rem; color:var(--navy); margin-bottom:4px;}
+  .packet .pt span{color:var(--slate2); font-size:.92rem;}
   /* hero */
   .hero{position:relative; overflow:hidden; border-bottom:1px solid var(--lborder); color:var(--slate); background:var(--page);}
   .hero .wrap{position:relative; z-index:2; padding:56px 20px 46px;}
@@ -218,9 +234,10 @@
     <div class="kicker">Serving contractors, government and business customers</div>
     <h1>Safety supplies &amp; tools. <span class="o">Built for the work ahead.</span></h1>
     <p class="lede">PPE, tools, shop supplies and maintenance essentials — the full working catalog, on one page. Build your list, send it, and we come back with pricing and delivery confirmed. No account, no checkout maze.</p>
+    <p class="hqline">Headquartered in Arizona <span>•</span> Shipping Nationwide from Coast to Coast</p>
     <div class="hbtns2">
       <a class="btn btn-orange" href="#catalog">Get a Fast Quote</a>
-      <a class="btn btn-outline" href="tel:+13463379514">Call (346) 337-9514</a>
+      <p class="call-link">Need it fast? Call or text <a href="tel:+13463379514">(346) 337-9514</a></p>
     </div>
 
     <div class="fq" id="fastquote">
@@ -248,6 +265,22 @@
     <div class="titem"><div class="ic">⚡</div><div><b>Quote in Under 2 Hours</b><span>Send your list — priced &amp; back within 2 hours</span></div></div>
   </div>
 </div>
+
+<div class="brands">
+  <div class="wrap">
+    <div class="lab">Brands We Supply</div>
+    <div class="names"><span>Bosch</span><i>•</i><span>Milwaukee</span><i>•</i><span>PIP</span><i>•</i><span>Williams</span><i>•</i><span>Channellock</span><i>•</i><span>DeWalt</span><i>•</i><span>Crews</span><i>•</i><span>Lenox</span><i>•</i><span>Patriot Tools</span></div>
+  </div>
+</div>
+
+<section class="block" id="staples" style="padding-top:44px; padding-bottom:8px;">
+  <div class="wrap">
+    <div class="kick2">Quick reorder</div>
+    <h2 class="sec">Job-site staples.</h2>
+    <p class="sub">The fastest-moving consumables, one tap from your quote list. Need sizes or options? Each card carries them — or browse the full catalog below.</p>
+    <div class="sgrid" id="staples-grid"></div>
+  </div>
+</section>
 
 <section class="block" id="departments" style="padding-top:44px;">
   <div class="wrap">
@@ -329,6 +362,10 @@
       <div class="qa"><h3>Purchase orders</h3><p>We accept purchase orders from approved business accounts — send your PO with your quote request and we'll work it on your terms.</p></div>
       <div class="qa"><h3>Freight</h3><p>Freight is pre-paid.</p></div>
       <div class="qa"><h3>Returns</h3><p>Returns require an RGA number — call us first and we'll issue one. Return freight is pre-paid by the customer.</p></div>
+    </div>
+    <div class="packet">
+      <div class="pt"><b>Setting us up as a vendor?</b><span>Request our vendor packet — W-9 and company information — and we'll send it right over so your accounting team can get us on file.</span></div>
+      <button class="btn btn-orange" type="button" onclick="requestPacket()">Request Vendor Packet</button>
     </div>
   </div>
 </section>
@@ -446,6 +483,50 @@ function filtered(){
     return true;
   });
 }
+function unitOf(p){
+  const t = (p.name + ' ' + (p.variants[0] ? p.variants[0].label : '')).toLowerCase();
+  let m;
+  if (/\(dz\)|\(dozen\)|\bdozen\b/.test(t)) return 'Sold by the dozen';
+  if (m = t.match(/box of (\d+)/)) return 'Box of ' + m[1];
+  if (m = t.match(/case of (\d+)/)) return 'Case of ' + m[1];
+  if (m = t.match(/(\d+)\s*(?:pk|pack)\b/)) return 'Pack of ' + m[1];
+  if (/\(pair\)/.test(t)) return 'Sold by the pair';
+  if (m = t.match(/(\d+)\s*(?:count|ct)\b/)) return m[1] + ' count';
+  return '';
+}
+const STAPLES = [0, 176, 506, 522, 544, 514, 539, 473];
+function renderStaples(){
+  const box = document.getElementById('staples-grid'); if (!box || !PRODUCTS.length) return;
+  box.innerHTML = STAPLES.map(gi => {
+    const p = PRODUCTS[gi]; if (!p) return '';
+    const multi = p.variants.length > 1;
+    const sel = multi ? '<select id="sv-' + gi + '" aria-label="' + esc(p.optionLabel || 'Option') + '">' + p.variants.map((v, vi) => '<option value="' + vi + '">' + esc(v.label) + '</option>').join('') + '</select>' : '';
+    const u = unitOf(p);
+    return '<div class="pcard"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' +
+      '<div class="pb"><div class="sub2">' + esc(p.subcategory) + '</div><h4>' + esc(p.name) + '</h4>' +
+      (u ? '<div class="unit">📦 ' + esc(u) + '</div>' : '') + sel +
+      '<div class="addrow"><input class="qty" id="sq-' + gi + '" type="number" min="1" value="1" aria-label="Quantity">' +
+      '<button class="add" id="sadd-' + gi + '" type="button" onclick="addStaple(' + gi + ')">+ Add to Quote</button></div></div></div>';
+  }).join('');
+}
+function addStaple(gi){
+  const p = PRODUCTS[gi]; if (!p) return;
+  const sel = document.getElementById('sv-' + gi);
+  const v = sel ? p.variants[parseInt(sel.value, 10) || 0] : p.variants[0];
+  const qty = Math.max(1, parseInt(document.getElementById('sq-' + gi).value, 10) || 1);
+  const ex = cart.find(x => x.sku === v.sku);
+  if (ex) ex.qty += qty; else cart.push({ sku: v.sku, name: v.label, qty: qty });
+  saveCart();
+  const b = document.getElementById('sadd-' + gi);
+  if (b) { const old = b.textContent; b.textContent = '✓ Added'; b.classList.add('added'); setTimeout(() => { b.textContent = old; b.classList.remove('added'); }, 1400); }
+  toast('Added to your quote list ✓');
+}
+function requestPacket(){
+  openDrawer();
+  const nt = document.getElementById('q-notes');
+  if (nt && !nt.value) nt.value = 'Please send me your vendor packet (W-9 & company info) for vendor setup.';
+  toast('Vendor packet — add your name + work email, then submit');
+}
 function renderCatalog(){
   renderDeptChips(); renderSubChips();
   const list = filtered();
@@ -467,7 +548,7 @@ function renderCatalog(){
       return '<div class="pcard"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' +
         '<div class="pb"><div class="fam">Product family shown; selected item may vary.</div>' +
         '<div class="sub2">' + esc(p.subcategory) + '</div><h4>' + esc(p.name) + '</h4>' +
-        '<div class="itemno">' + esc(itemNo) + ' · Request a quote</div>' + sel +
+        '<div class="itemno">' + esc(itemNo) + ' · Request a quote</div>' + (unitOf(p) ? '<div class="unit">📦 ' + esc(unitOf(p)) + '</div>' : '') + sel +
         '<div class="addrow"><input class="qty" id="q-' + gi + '" type="number" min="1" value="1" aria-label="Quantity">' +
         '<button class="add" id="add-' + gi + '" type="button" onclick="addToQuote(' + gi + ')">+ Add to Quote</button></div></div></div>';
     }).join('');
@@ -568,7 +649,7 @@ fetch('products.json').then(r => r.json()).then(d => {
   PRODUCTS = d;
   const skus = d.reduce((n, p) => n + p.variants.length, 0);
   document.getElementById('total-line').textContent = d.length + ' product families · ' + skus.toLocaleString() + ' item numbers';
-  renderDepts(); renderCatalog(); updateCount(); renderDrawer();
+  renderDepts(); renderCatalog(); renderStaples(); updateCount(); renderDrawer();
 }).catch(() => {
   document.getElementById('pgrid').innerHTML = '<div class="empty">The catalog could not load just now. Call or text (346) 337-9514 and we\'ll build your quote with you.</div>';
 });
